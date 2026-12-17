@@ -176,6 +176,62 @@
             align-items: end;
         }
 
+        .plat-extra {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .plat-extra.ativo {
+            display: grid;
+        }
+
+        .plat-extra.shopee {
+            background-color: rgba(238, 77, 45, 0.1);
+            border: 1px solid rgba(238, 77, 45, 0.35);
+        }
+
+        .plat-extra.mp {
+            background-color: rgba(0, 158, 227, 0.1);
+            border: 1px solid rgba(0, 158, 227, 0.35);
+        }
+
+        .plat-extra-title {
+            grid-column: 1 / -1;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .plat-extra.shopee .plat-extra-title {
+            color: #fdba74;
+        }
+
+        .plat-extra.mp .plat-extra-title {
+            color: #7dd3fc;
+        }
+
+        .btn-reset-taxas {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.72rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .btn-reset-taxas:hover {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+
         @media (max-width: 900px) {
             .calc-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -217,6 +273,7 @@
         .calc-res-item.juros strong { color: var(--danger); }
         .calc-res-item.parcela strong { color: var(--primary); }
         .calc-res-item.total-juros strong { color: var(--warning); }
+        .calc-res-item.iof strong { color: #fb923c; }
 
         .btn-calc-use {
             background-color: var(--success);
@@ -227,25 +284,6 @@
 
         .btn-calc-use:hover {
             filter: brightness(1.08);
-        }
-
-        .plat-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            margin-left: 6px;
-        }
-
-        .plat-mp {
-            background-color: rgba(0, 158, 227, 0.2);
-            color: #7dd3fc;
-        }
-
-        .plat-shopee {
-            background-color: rgba(238, 77, 45, 0.2);
-            color: #fda4af;
         }
 
         .form-box {
@@ -537,7 +575,7 @@
             <div class="calc-header">
                 <div>
                     <h2>Simulador de Juros — Mercado Pago & Shopee</h2>
-                    <span>Taxas variam conforme sua conta e opção de crédito; ajuste o % a.m. conforme aparecer no seu app</span>
+                    <span>As porcentagens e encargos são editáveis e ficam salvos automaticamente no seu navegador</span>
                 </div>
             </div>
             <div class="calc-grid">
@@ -551,30 +589,54 @@
                 </div>
                 <div class="input-group">
                     <label for="calc-valor">Valor à vista (R$)</label>
-                    <input type="number" id="calc-valor" step="0.01" min="0" placeholder="Ex: 500,00">
+                    <input type="number" id="calc-valor" step="0.01" min="0" placeholder="Ex: 250,00">
                 </div>
                 <div class="input-group">
                     <label for="calc-parcelas">Parcelas (x)</label>
                     <input type="number" id="calc-parcelas" min="1" max="48" value="6">
                 </div>
                 <div class="input-group">
-                    <label for="calc-taxa">Taxa de juros (% ao mês)</label>
-                    <input type="number" id="calc-taxa" step="0.01" min="0" value="3.99">
+                    <label for="calc-taxa">Juros mensais (% a.m.)</label>
+                    <input type="number" id="calc-taxa" step="0.01" min="0" value="12.75">
                 </div>
                 <button type="button" class="btn-calc-use" id="btn-usar-calculo">Usar no formulário</button>
             </div>
+
+            <div class="plat-extra mp ativo" id="plat-extra">
+                <div class="plat-extra-title">
+                    <span id="plat-extra-titulo">Encargos configuráveis — Mercado Pago</span>
+                    <button type="button" class="btn-reset-taxas" id="btn-reset-taxas">Restaurar padrão</button>
+                </div>
+                <div class="input-group" id="group-juros-anuais">
+                    <label for="calc-juros-anuais">Juros anuais (%)</label>
+                    <input type="number" id="calc-juros-anuais" step="0.01" min="0" value="330.61">
+                </div>
+                <div class="input-group">
+                    <label for="calc-cet" id="label-cet">Custo Efetivo Anual — CET (%)</label>
+                    <input type="number" id="calc-cet" step="0.01" min="0" value="353.97">
+                </div>
+                <div class="input-group">
+                    <label for="calc-iof">IOF (R$)</label>
+                    <input type="number" id="calc-iof" step="0.01" min="0" value="12.65">
+                </div>
+            </div>
+
             <div class="calc-results">
                 <div class="calc-res-item parcela">
                     <span>Valor de cada parcela</span>
                     <strong id="res-parcela">R$ 0,00</strong>
                 </div>
                 <div class="calc-res-item total-juros">
-                    <span>Total final com juros</span>
+                    <span>Total final a pagar</span>
                     <strong id="res-total">R$ 0,00</strong>
                 </div>
                 <div class="calc-res-item juros">
                     <span>Só de juros (acréscimo)</span>
                     <strong id="res-juros">R$ 0,00</strong>
+                </div>
+                <div class="calc-res-item iof" id="res-iof-box">
+                    <span id="res-iof-label">IOF + Custo Efetivo Anual</span>
+                    <strong id="res-iof">R$ 12,65 • 353,97%</strong>
                 </div>
             </div>
         </section>
@@ -649,9 +711,20 @@
         const calcValor = document.getElementById('calc-valor');
         const calcParcelas = document.getElementById('calc-parcelas');
         const calcTaxa = document.getElementById('calc-taxa');
+        const platExtra = document.getElementById('plat-extra');
+        const platExtraTitulo = document.getElementById('plat-extra-titulo');
+        const btnResetTaxas = document.getElementById('btn-reset-taxas');
+        const groupJurosAnuais = document.getElementById('group-juros-anuais');
+        const calcJurosAnuais = document.getElementById('calc-juros-anuais');
+        const labelCet = document.getElementById('label-cet');
+        const calcCet = document.getElementById('calc-cet');
+        const calcIof = document.getElementById('calc-iof');
         const resParcela = document.getElementById('res-parcela');
         const resTotal = document.getElementById('res-total');
         const resJuros = document.getElementById('res-juros');
+        const resIofBox = document.getElementById('res-iof-box');
+        const resIofLabel = document.getElementById('res-iof-label');
+        const resIof = document.getElementById('res-iof');
         const btnUsarCalculo = document.getElementById('btn-usar-calculo');
 
         const form = document.getElementById('gasto-form');
@@ -672,6 +745,29 @@
         const labelPagoMesEl = document.getElementById('label-pago-mes');
         const totalPagoMesEl = document.getElementById('total-pago-mes');
         const totalDevoGeralEl = document.getElementById('total-devo-geral');
+
+        const TAXAS_PADRAO = {
+            mp: {
+                jurosMensais: 12.75,
+                jurosAnuais: 330.61,
+                cet: 353.97,
+                iof: 12.65
+            },
+            shopee: {
+                jurosMensais: 14.00,
+                jurosAnuais: 0,
+                cet: 408.41,
+                iof: 3.74
+            },
+            custom: {
+                jurosMensais: 3.99,
+                jurosAnuais: 0,
+                cet: 0,
+                iof: 0
+            }
+        };
+
+        let taxasSalvas = JSON.parse(localStorage.getItem('minhas_taxas_calc')) || JSON.parse(JSON.stringify(TAXAS_PADRAO));
 
         const hoje = new Date();
         dataInput.valueAsDate = hoje;
@@ -713,6 +809,10 @@
             localStorage.setItem('minha_renda_db', renda.toString());
         }
 
+        function salvarTaxas() {
+            localStorage.setItem('minhas_taxas_calc', JSON.stringify(taxasSalvas));
+        }
+
         function formatarMoeda(valor) {
             return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
@@ -749,41 +849,100 @@
             return (anoA - anoB) * 12 + (mesA - mesB);
         }
 
-        // Cálculo de juros compostos (Tabela Price)
+        function carregarCamposPlataforma() {
+            const plat = calcPlataforma.value;
+            const cfg = taxasSalvas[plat] || TAXAS_PADRAO[plat];
+
+            calcTaxa.value = Number(cfg.jurosMensais).toFixed(2);
+            calcJurosAnuais.value = Number(cfg.jurosAnuais || 0).toFixed(2);
+            calcCet.value = Number(cfg.cet || 0).toFixed(2);
+            calcIof.value = Number(cfg.iof || 0).toFixed(2);
+
+            platExtra.classList.remove('mp', 'shopee', 'ativo');
+            if (plat === 'mp') {
+                platExtra.classList.add('mp', 'ativo');
+                platExtraTitulo.textContent = 'Encargos configuráveis — Mercado Pago';
+                groupJurosAnuais.style.display = 'block';
+                labelCet.textContent = 'Custo Efetivo Anual — CET (%)';
+                resIofBox.style.display = 'block';
+                resIofLabel.textContent = 'IOF + Custo Efetivo Anual';
+            } else if (plat === 'shopee') {
+                platExtra.classList.add('shopee', 'ativo');
+                platExtraTitulo.textContent = 'Encargos configuráveis — Shopee (SParcelado)';
+                groupJurosAnuais.style.display = 'none';
+                labelCet.textContent = 'Custo Efetivo Total — CET (% anual)';
+                resIofBox.style.display = 'block';
+                resIofLabel.textContent = 'IOF + CET (anual)';
+            } else {
+                resIofBox.style.display = 'none';
+            }
+        }
+
         function calcularJuros() {
+            const plat = calcPlataforma.value;
+            const isMP = plat === 'mp';
+            const isShopee = plat === 'shopee';
             const principal = parseFloat(calcValor.value) || 0;
             const n = Math.max(1, parseInt(calcParcelas.value) || 1);
             const i = (parseFloat(calcTaxa.value) || 0) / 100;
+            const iof = (isMP || isShopee) ? (parseFloat(calcIof.value) || 0) : 0;
+            const cet = (isMP || isShopee) ? (parseFloat(calcCet.value) || 0) : 0;
+            const jurosAnuais = isMP ? (parseFloat(calcJurosAnuais.value) || 0) : 0;
 
             let parcela = 0;
+            const baseCalculo = principal + iof;
+
             if (principal > 0) {
                 if (i === 0) {
-                    parcela = principal / n;
+                    parcela = baseCalculo / n;
                 } else {
-                    parcela = principal * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+                    parcela = baseCalculo * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
                 }
             }
 
             const total = parcela * n;
-            const juros = Math.max(0, total - principal);
+            const juros = Math.max(0, total - baseCalculo);
 
             resParcela.textContent = formatarMoeda(parcela);
             resTotal.textContent = formatarMoeda(total);
             resJuros.textContent = formatarMoeda(juros);
+            if (isMP || isShopee) {
+                resIof.textContent = `${formatarMoeda(iof)} • ${cet.toFixed(2).replace('.', ',')}%`;
+            }
 
-            return { parcela, n, total, juros };
+            return { parcela, n, total, juros, iof, jurosAnuais };
+        }
+
+        function atualizarESalvarTaxas() {
+            const plat = calcPlataforma.value;
+            taxasSalvas[plat] = {
+                jurosMensais: parseFloat(calcTaxa.value) || 0,
+                jurosAnuais: parseFloat(calcJurosAnuais.value) || 0,
+                cet: parseFloat(calcCet.value) || 0,
+                iof: parseFloat(calcIof.value) || 0
+            };
+            salvarTaxas();
+            calcularJuros();
         }
 
         calcPlataforma.addEventListener('change', () => {
-            if (calcPlataforma.value === 'mp') {
-                calcTaxa.value = '3.99';
-            } else if (calcPlataforma.value === 'shopee') {
-                calcTaxa.value = '4.99';
-            }
+            carregarCamposPlataforma();
             calcularJuros();
         });
 
-        [calcValor, calcParcelas, calcTaxa].forEach(el => {
+        btnResetTaxas.addEventListener('click', () => {
+            const plat = calcPlataforma.value;
+            taxasSalvas[plat] = JSON.parse(JSON.stringify(TAXAS_PADRAO[plat]));
+            salvarTaxas();
+            carregarCamposPlataforma();
+            calcularJuros();
+        });
+
+        [calcTaxa, calcJurosAnuais, calcCet, calcIof].forEach(el => {
+            el.addEventListener('input', atualizarESalvarTaxas);
+        });
+
+        [calcValor, calcParcelas].forEach(el => {
             el.addEventListener('input', calcularJuros);
         });
 
@@ -849,7 +1008,6 @@
                 totalGeral += valorTotal;
                 totalDevoGeral += valorRestanteItem;
 
-                // Usa vencimentoInicial para não quebrar o histórico mensal quando o vencimento avança
                 const baseMes = item.vencimentoInicial || item.vencimento || item.data;
                 const indiceMes = diffMeses(baseMes, mesAlvo);
                 if (indiceMes !== null && indiceMes >= 0 && indiceMes < pTotal) {
@@ -953,7 +1111,6 @@
                 item.parcelasPagas = novoValor;
                 item.status = item.parcelasPagas >= item.parcelasTotal ? 'pago' : 'devo';
 
-                // Avança ou volta o "Vencimento (Pagar até)" em 1 mês automaticamente
                 if (item.vencimento) {
                     item.vencimento = adicionarMeses(item.vencimento, delta);
                 }
@@ -1047,6 +1204,7 @@
             }
         });
 
+        carregarCamposPlataforma();
         calcularJuros();
         renderizarTabela();
     </script>
